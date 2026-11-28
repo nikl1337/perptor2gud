@@ -393,7 +393,6 @@ function onBar(): void {
   out_poc_lvl(shPoc ? pocLvl : NaN);
   out_g_perptor(tagPoc ? 1.0 : 0.0);
   out_perptor_mark(tagPoc ? pocLvl : NaN);
-  if (bar.isLast() && shPoc && !isNaN(pocLvl)) {
   out_g_buy(fireBuy ? 1.0 : 0.0);
   out_g_sell(fireSell ? 1.0 : 0.0);
   out_sig_buy(l);
