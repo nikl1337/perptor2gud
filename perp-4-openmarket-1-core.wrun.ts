@@ -372,8 +372,8 @@ function onBar(): void {
     if (shTl && rOn && inBand(rv, sB, sT, ct)) { s += wTl; if (rd == 1.0 || bd == 1.0) s += wTlb; }
     scoreSell = Math.max(1.0, Math.min(100.0, Math.round(s)));
   }
-  const fireBuy = shSig && scoreBuy >= minScore && scoreBuy > 0.0;
-  const fireSell = shSig && scoreSell >= minScore && scoreSell > 0.0;
+  const fireBuy = scoreBuy >= minScore && scoreBuy > 0.0;
+  const fireSell = scoreSell >= minScore && scoreSell > 0.0;
 
   const curEq = (!isNaN(dayH) && !isNaN(dayL)) ? (dayH + dayL) / 2.0 : NaN;
   out_open_d(shOpen ? oD : NaN);
