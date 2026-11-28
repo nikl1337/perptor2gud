@@ -34,7 +34,7 @@ param("fake_bars", 5, { min: 1, max: 30, description: "Fake-break window bars" }
 param("poc_lookback", 96, { min: 8, max: 200, description: "PERPTOR rolling lookback (bars of this timeframe)" });
 param("react_wick", 0.3, { min: 0, max: 0.9, description: "Min rejection wick share" });
 param("conf_tol", 0.4, { min: 0.05, max: 3, description: "Confluence band ATR" });
-param("min_score", 35, { min: 1, max: 100, when: "show_sig", description: "Min score to fire reaction" });
+param("min_score", 35, { min: 1, max: 100, description: "Min score to fire reaction" });
 
 page("EMA lengths");
 param("ema1", 21, { min: 2, max: 2000, description: "EMA 1" });
