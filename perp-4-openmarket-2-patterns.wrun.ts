@@ -249,7 +249,7 @@ function paintWall(slot: i32, mid: f64, atrNow: f64, t0: f64, t1: f64, col: i32,
   const top = mid + half;
   const bot = mid - half;
   wallBoxes[slot].set(t0, top, t1, bot);
-  wallBoxes[slot].style(col);
+  wallBoxes[slot].color(col);
   sb_clear(); sb_text(label);
   wallLabels[slot].set(t1, mid).text(str_tag_sb).color(col);
 }
@@ -259,7 +259,7 @@ function drawTrap(buyersTrapped: bool, t0: f64, t1: f64, top: f64, bot: f64, del
   trapN += 1;
   const col = buyersTrapped ? PINK : TEAL;
   trapBoxes[slot].set(t0, top, t1, bot);
-  trapBoxes[slot].style(col);
+  trapBoxes[slot].color(col);
   sb_clear();
   if (buyersTrapped) sb_text("BUYERS TRAPPED");
   else sb_text("SELLERS TRAPPED");
