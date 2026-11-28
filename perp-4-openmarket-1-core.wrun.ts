@@ -33,7 +33,7 @@ param("retest_bars", 20, { min: 3, max: 100, description: "Bars to wait for rete
 param("fake_bars", 5, { min: 1, max: 30, description: "Fake-break window bars" });
 param("poc_lookback", 96, { min: 8, max: 200, description: "PERPTOR rolling lookback (bars of this timeframe)" });
 param("react_wick", 0.3, { min: 0, max: 0.9, description: "Min rejection wick share" });
-param("conf_tol", 0.4, { min: 0.05, max: 3, when: "show_sig", description: "Confluence band ATR" });
+param("conf_tol", 0.4, { min: 0.05, max: 3, description: "Confluence band ATR" });
 param("min_score", 35, { min: 1, max: 100, description: "Min score to fire reaction" });
 
 page("EMA lengths");
@@ -156,6 +156,7 @@ let pcount: i32 = 0;
 let pN: i32 = 96;
 let pocLvl: f64 = NaN;
 let minScore: f64 = 35.0;
+let confTol: f64 = 0.4;
 let wBase: f64 = 25.0; let wPoc: f64 = 10.0; let wVd: f64 = 5.0; let wVw: f64 = 7.0; let wVm: f64 = 8.0;
 let wE1: f64 = 2.0; let wE2: f64 = 3.0; let wE3: f64 = 4.0; let wE4: f64 = 5.0; let wE5: f64 = 5.0; let wE6: f64 = 6.0;
 let wTl: f64 = 12.0; let wTlb: f64 = 8.0;
@@ -215,6 +216,7 @@ function onStart(): void {
   sw = new Swings(right, right);
   pN = i32(p_poc_lookback());
   minScore = p_min_score();
+  confTol = p_conf_tol();
   vD = new Vwap("day", "hlc3"); vW = new Vwap("week", "hlc3"); vM = new Vwap("month", "hlc3");
   e1 = new Ema(i32(p_ema1())); e2 = new Ema(i32(p_ema2())); e3 = new Ema(i32(p_ema3()));
   e4 = new Ema(i32(p_ema4())); e5 = new Ema(i32(p_ema5())); e6 = new Ema(i32(p_ema6()));
@@ -337,7 +339,7 @@ function onBar(): void {
   const buyReact = dL == 1.0 && dS < 4.0 && !isNaN(dT) && l <= dT && c > dB && c > o && range > 0.0 && lowWick / range >= wickMin;
   const sellReact = sL == 1.0 && sS < 4.0 && !isNaN(sB) && h >= sB && c < sT && c < o && range > 0.0 && upWick / range >= wickMin;
 
-  const ct = p_conf_tol() * atr;
+  const ct = confTol * atr;
   let scoreBuy: f64 = 0.0;
   let scoreSell: f64 = 0.0;
   if (shSig && buyReact) {
