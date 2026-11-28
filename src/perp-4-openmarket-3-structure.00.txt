@@ -1,0 +1,86 @@
+//@lang=wrun-ts
+// PERP 4 OPENMARKET - Script 3 of 3: STRUCTURE
+// Weekly HTF levels, multi-hit trendlines + channels, flags, regression channels.
+// History-safe: line outputs only (history-safe lines). Adaptive pink/teal extreme zones (fib-smoothed).
+
+input("close", ohlcv.close);
+input("wk", candles.cells, { interval: "1w", bars: 300, description: "Closed weekly candles (very high timeframe)" });
+
+page("Show");
+param.bool("show_levels", true, { label: "Exact HTF levels (last 3 swing highs and lows)" });
+param.bool("show_trend", true, { label: "HTF trendlines with the most hits" });
+param.bool("show_channel", true, { label: "Parallel channels + middle lines" });
+param.bool("show_pattern", true, { label: "Pattern line connecting the last HTF price points" });
+param.bool("show_flags", true, { label: "Bull/Bear flags 3+3" });
+param.bool("show_ch", true, { label: "Regression channels 3R+3G" });
+page("Settings");
+param.int("htf_len", 3, { min: 2, max: 10, label: "Swing length in HTF candles (each side)" });
+param.int("pattern_pts", 8, { min: 3, max: 24, label: "Price points joined by the pattern line" });
+param.number("hit_pct", 0.35, { min: 0.05, max: 3, step: 0.05, label: "Trendline hit tolerance, percent of price", when: "show_trend" });
+param.int("min_hits", 3, { min: 2, max: 12, label: "Min pivot hits to keep a trendline", when: "show_trend" });
+param.number("flag_pole_atr", 1.8, { min: 0.8, max: 6, step: 0.1, label: "Flag min pole ATR", when: "show_flags" });
+param.int("flag_max_bars", 400, { min: 100, max: 600, label: "Flag lookback", when: "show_flags" });
+param.int("ch_lb1", 34, { min: 10, max: 200, label: "Channel 1 look-back", when: "show_ch" });
+param.int("ch_lb2", 89, { min: 20, max: 300, label: "Channel 2 look-back", when: "show_ch" });
+param.int("ch_lb3", 200, { min: 50, max: 337, label: "Channel 3 look-back", when: "show_ch" });
+
+
+output("rr1_hi", line, overlay, { color: "#ef4444", width: 3, description: "R1 hi" });
+output("rr1_md", line, overlay, { color: "#ef4444", width: 1, line_style: "dotted", description: "R1 mid" });
+output("rr1_lo", line, overlay, { color: "#ef4444", width: 3, description: "R1 lo" });
+output("rr2_hi", line, overlay, { color: "#f87171", width: 3, description: "R2 hi" });
+output("rr2_md", line, overlay, { color: "#f87171", width: 1, line_style: "dotted", description: "R2 mid" });
+output("rr2_lo", line, overlay, { color: "#f87171", width: 3, description: "R2 lo" });
+output("rr3_hi", line, overlay, { color: "#fca5a5", width: 3, description: "R3 hi" });
+output("rr3_md", line, overlay, { color: "#fca5a5", width: 1, line_style: "dotted", description: "R3 mid" });
+output("rr3_lo", line, overlay, { color: "#fca5a5", width: 3, description: "R3 lo" });
+output("gg1_hi", line, overlay, { color: "#22c55e", width: 3, description: "G1 hi" });
+output("gg1_md", line, overlay, { color: "#22c55e", width: 1, line_style: "dotted", description: "G1 mid" });
+output("gg1_lo", line, overlay, { color: "#22c55e", width: 3, description: "G1 lo" });
+output("gg2_hi", line, overlay, { color: "#4ade80", width: 3, description: "G2 hi" });
+output("gg2_md", line, overlay, { color: "#4ade80", width: 1, line_style: "dotted", description: "G2 mid" });
+output("gg2_lo", line, overlay, { color: "#4ade80", width: 3, description: "G2 lo" });
+output("gg3_hi", line, overlay, { color: "#86efac", width: 3, description: "G3 hi" });
+output("gg3_md", line, overlay, { color: "#86efac", width: 1, line_style: "dotted", description: "G3 mid" });
+output("gg3_lo", line, overlay, { color: "#86efac", width: 3, description: "G3 lo" });
+
+output("bf1_u", line, overlay, { color: "#16a34a", width: 2, description: "Bull1 upper" });
+output("bf1_m", line, overlay, { color: "#16a34a", width: 1, line_style: "dashed", description: "Bull1 mid" });
+output("bf1_l", line, overlay, { color: "#16a34a", width: 2, description: "Bull1 lower" });
+output("bf2_u", line, overlay, { color: "#22c55e", width: 2, description: "Bull2 upper" });
+output("bf2_m", line, overlay, { color: "#22c55e", width: 1, line_style: "dashed", description: "Bull2 mid" });
+output("bf2_l", line, overlay, { color: "#22c55e", width: 2, description: "Bull2 lower" });
+output("bf3_u", line, overlay, { color: "#4ade80", width: 2, description: "Bull3 upper" });
+output("bf3_m", line, overlay, { color: "#4ade80", width: 1, line_style: "dashed", description: "Bull3 mid" });
+output("bf3_l", line, overlay, { color: "#4ade80", width: 2, description: "Bull3 lower" });
+output("rf1_u", line, overlay, { color: "#dc2626", width: 2, description: "Bear1 upper" });
+output("rf1_m", line, overlay, { color: "#dc2626", width: 1, line_style: "dashed", description: "Bear1 mid" });
+output("rf1_l", line, overlay, { color: "#dc2626", width: 2, description: "Bear1 lower" });
+output("rf2_u", line, overlay, { color: "#ef4444", width: 2, description: "Bear2 upper" });
+output("rf2_m", line, overlay, { color: "#ef4444", width: 1, line_style: "dashed", description: "Bear2 mid" });
+output("rf2_l", line, overlay, { color: "#ef4444", width: 2, description: "Bear2 lower" });
+output("rf3_u", line, overlay, { color: "#f87171", width: 2, description: "Bear3 upper" });
+output("rf3_m", line, overlay, { color: "#f87171", width: 1, line_style: "dashed", description: "Bear3 mid" });
+output("rf3_l", line, overlay, { color: "#f87171", width: 2, description: "Bear3 lower" });
+
+// HTF levels + trendlines as history-safe line outputs
+output("lvl_h1", line, overlay, { color: "#fca5a5", width: 1, line_style: "dotted", description: "HTF high 1" });
+output("lvl_h2", line, overlay, { color: "#f87171", width: 1, line_style: "dotted", description: "HTF high 2" });
+output("lvl_h3", line, overlay, { color: "#ef4444", width: 1, line_style: "dotted", description: "HTF high 3" });
+output("lvl_l1", line, overlay, { color: "#86efac", width: 1, line_style: "dotted", description: "HTF low 1" });
+output("lvl_l2", line, overlay, { color: "#4ade80", width: 1, line_style: "dotted", description: "HTF low 2" });
+output("lvl_l3", line, overlay, { color: "#22c55e", width: 1, line_style: "dotted", description: "HTF low 3" });
+output("tl_res", line, overlay, { color: "#fb7185", width: 2, description: "HTF resistance trendline" });
+output("tl_sup", line, overlay, { color: "#34d399", width: 2, description: "HTF support trendline" });
+output("tl_res_par", line, overlay, { color: "#fb7185", width: 1, line_style: "dashed", description: "Res parallel" });
+output("tl_sup_par", line, overlay, { color: "#34d399", width: 1, line_style: "dashed", description: "Sup parallel" });
+output("tl_res_mid", line, overlay, { color: "#fb7185", width: 1, line_style: "dotted", description: "Res mid" });
+output("tl_sup_mid", line, overlay, { color: "#34d399", width: 1, line_style: "dotted", description: "Sup mid" });
+// Adaptive extreme zones
+output("ext_pink_hi", line, overlay, { color: "#ff2bd6", width: 2, description: "Extreme pink zone high" });
+output("ext_pink_lo", line, overlay, { color: "#ff2bd6", width: 1, line_style: "dashed", description: "Extreme pink zone low" });
+output("ext_teal_hi", line, overlay, { color: "#00ffd5", width: 1, line_style: "dashed", description: "Extreme teal zone high" });
+output("ext_teal_lo", line, overlay, { color: "#00ffd5", width: 2, description: "Extreme teal zone low" });
+
+output("hit_res", none, overlay, { description: "Resistance trendline hits", format: "int" });
+output("hit_sup", none, overlay, { description: "Support trendline hits", format: "int" });
