@@ -33,7 +33,7 @@ param("retest_bars", 20, { min: 3, max: 100, description: "Bars to wait for rete
 param("fake_bars", 5, { min: 1, max: 30, description: "Fake-break window bars" });
 param("poc_lookback", 96, { min: 8, max: 200, description: "PERPTOR rolling lookback (bars of this timeframe)" });
 param("react_wick", 0.3, { min: 0, max: 0.9, description: "Min rejection wick share" });
-param("conf_tol", 0.4, { min: 0.05, max: 3, description: "Confluence band ATR" });
+param("conf_tol", 0.4, { min: 0.05, max: 3, when: "show_sig", description: "Confluence band ATR" });
 param("min_score", 35, { min: 1, max: 100, description: "Min score to fire reaction" });
 
 page("EMA lengths");
@@ -111,9 +111,6 @@ alert("zone_lost", { when: gLost, message: "{{symbol}}: zone lost at {{close}}",
 alert("buy_reaction", { when: gBuy, message: "{{symbol}}: BUY reaction at {{close}}", description: "Buy reaction" });
 alert("sell_reaction", { when: gSell, message: "{{symbol}}: SELL reaction at {{close}}", description: "Sell reaction" });
 
-string("tag", { max_bytes: 16 });
-handles.label({ size: 12, color: "#facc15" });
-const perpTag = draw.label(0);
 
 function vpPocIndex(cells: StaticArray<f64>, n: i32): i32 {
   let best: i32 = -1;
@@ -217,6 +214,7 @@ function onStart(): void {
   right = i32(p_swing_len());
   sw = new Swings(right, right);
   pN = i32(p_poc_lookback());
+  minScore = p_min_score();
   vD = new Vwap("day", "hlc3"); vW = new Vwap("week", "hlc3"); vM = new Vwap("month", "hlc3");
   e1 = new Ema(i32(p_ema1())); e2 = new Ema(i32(p_ema2())); e3 = new Ema(i32(p_ema3()));
   e4 = new Ema(i32(p_ema4())); e5 = new Ema(i32(p_ema5())); e6 = new Ema(i32(p_ema6()));
@@ -396,9 +394,6 @@ function onBar(): void {
   out_g_perptor(tagPoc ? 1.0 : 0.0);
   out_perptor_mark(tagPoc ? pocLvl : NaN);
   if (bar.isLast() && shPoc && !isNaN(pocLvl)) {
-    sb_clear(); sb_text("PERPTOR");
-    perpTag.set(t, pocLvl).text(str_tag_sb).color(rgba(250, 204, 21, 255));
-  }
   out_g_buy(fireBuy ? 1.0 : 0.0);
   out_g_sell(fireSell ? 1.0 : 0.0);
   out_sig_buy(l);
